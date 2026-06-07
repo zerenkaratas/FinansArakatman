@@ -1,0 +1,34 @@
+version: "3.8"
+
+services:
+  middleware:
+    build:
+      context: ./middleware
+    container_name: middleware_service
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./middleware:/app
+      - ./outputs:/outputs
+    networks:
+      - app-network
+
+  generator:
+    build:
+      context: ./generator
+    container_name: generator_service
+    depends_on:
+      - middleware
+    volumes:
+      - ./generator:/app
+    environment:
+      - MIDDLEWARE_HOST=middleware
+      - MIDDLEWARE_PORT=5000
+      - STRESS_MODE=true
+
+    networks:
+      - app-network
+
+networks:
+  app-network:
+    driver: bridge
